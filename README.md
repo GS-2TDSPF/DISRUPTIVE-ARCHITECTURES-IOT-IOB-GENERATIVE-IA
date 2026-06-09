@@ -2,7 +2,6 @@
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/orbitalert-gs/orbitalert-geral-/main/assets/logoORBITALERT.png" width="280" alt="OrbitAlert Logo"/>
 
 # 🛰️ OrbitAlert — IoT Station
 ### Disruptive Architectures: IoT, IoB & Generative IA
