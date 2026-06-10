@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "author": "OrbitAlert — FIAP GS 2026/1",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -90,
+      "left": 290,
+      "attrs": { "temperature": "24", "humidity": "78" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn1",
+      "top": 130,
+      "left": 290,
+      "attrs": { "color": "blue", "label": "Chuva" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledVerde",
+      "top": -50,
+      "left": 400,
+      "attrs": { "color": "green", "label": "OK" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "ledVermelho",
+      "top": 50,
+      "left": 400,
+      "attrs": { "color": "red", "label": "Alerta" }
+    },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": 220,
+      "left": -110,
+      "attrs": { "pins": "i2c", "address": "0x27" }
+    }
+  ],
+  "connections": [
+    ["esp:3V3",   "dht1:VCC",       "red",    []],
+    ["esp:GND.1", "dht1:GND",       "black",  []],
+    ["esp:D14",   "dht1:SDA",       "green",  []],
+
+    ["esp:D12",   "btn1:1.l",       "blue",   []],
+    ["esp:GND.2", "btn1:2.l",       "black",  []],
+
+    ["esp:D26",   "ledVerde:A",     "green",  []],
+    ["esp:GND.3", "ledVerde:C",     "black",  []],
+    ["esp:D27",   "ledVermelho:A",  "red",    []],
+    ["esp:GND.4", "ledVermelho:C",  "black",  []],
+
+    ["esp:D21",   "lcd1:SDA",       "purple", []],
+    ["esp:D22",   "lcd1:SCL",       "orange", []],
+    ["esp:3V3",   "lcd1:VCC",       "red",    []],
+    ["esp:GND.5", "lcd1:GND",       "black",  []]
+  ]
+}

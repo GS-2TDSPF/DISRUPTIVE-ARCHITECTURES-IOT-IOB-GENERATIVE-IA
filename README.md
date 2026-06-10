@@ -1,450 +1,368 @@
-# DISRUPTIVE-ARCHITECTURES-IOT-IOB-GENERATIVE-IA
+# 🛰️ OrbitAlert — Estação IoT (ESP32)
 
-<div align="center">
-
-
-# 🛰️ OrbitAlert — IoT Station
-### Disruptive Architectures: IoT, IoB & Generative IA
-**FIAP — Global Solution 2026/1 · Turma 2TDS**
-
-[![Wokwi Simulation](https://img.shields.io/badge/Wokwi-Simulação%20Online-green?style=for-the-badge&logo=arduino)](https://wokwi.com)
-[![MQTT](https://img.shields.io/badge/MQTT-HiveMQ%20Cloud-purple?style=for-the-badge)](https://www.hivemq.com/mqtt/public-mqtt-broker/)
-[![ESP32](https://img.shields.io/badge/Hardware-ESP32-blue?style=for-the-badge)](https://www.espressif.com/en/products/socs/esp32)
-[![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
-
-</div>
-
----
-
-## 📌 Sobre este repositório
-
-Este repositório contém o **módulo IoT** da plataforma **OrbitAlert** — uma estação de campo baseada em **ESP32** que coleta dados ambientais em tempo real (umidade, temperatura, precipitação) e os publica via **MQTT** para a API central da solução.
-
-A estação IoT é o **elo físico** entre os dados orbitais do satélite Sentinel-1 e a realidade no solo: enquanto o satélite detecta variações de umidade no macronível, o ESP32 valida essas anomalias localmente, tornando os alertas mais precisos e confiáveis.
-
-> **Repositório central do projeto:** [orbitalert-gs/orbitalert-geral](https://github.com/orbitalert-gs/orbitalert-geral-)
+> **FIAP Global Solution 2026/1 · Disruptive Architectures: IoT, IoB & Generative IA**  
+> Monitoramento de zonas de risco via ESP32 + MQTT HiveMQ + Node-RED Dashboard + API Java
 
 ---
 
 ## 👥 Equipe
 
-| Nome | RM |
-|---|---|
-| Gabriel Sbrana Campos | RM 565849 |
-| Moisés Waidemann | RM 563719 |
-| Thiago Rodrigues da Mota | RM 563765 |
-| Richard Freitas | RM 566127 |
-
----
-
-## 🎥 Vídeo Demonstrativo
-
-| Conteúdo | Link | Duração |
+| Nome | RM | Turma |
 |---|---|---|
-| Demo do sistema IoT | [▶ Assistir no YouTube](#) | até 3 min |
+| Gabriel Sbrana Campos | 565849 | 2TDS — Fevereiro |
+| Moisés Waidemann | 563719 | 2TDS — Fevereiro |
+| Thiago Rodrigues da Mota | 563650 | 2TDS — Fevereiro |
+| Richard Freitas | 566127 | 2TDS — Fevereiro |
 
 ---
 
-## 🔗 Links Úteis
+## 🎥 Vídeo de Demonstração
 
-| Recurso | Link |
-|---|---|
-| 🔴 Simulação Wokwi | [Abrir simulação](#) |
-| 🌐 Broker MQTT (HiveMQ) | [broker.hivemq.com](https://broker.hivemq.com) |
-| 📡 API Java (backend) | [orbitalert-java](#) |
-| 📱 App Mobile | [orbitalert-mobile](#) |
-| 🗄️ Banco de Dados | [orbitalert-database](#) |
+| Conteúdo | Link | Duração máxima |
+|---|---|---|
+| Demo do sistema IoT funcionando | ▶️ **[COLOCAR LINK DO YOUTUBE AQUI](#)** | 3 minutos |
+
+> O vídeo deve mostrar: simulação rodando no Wokwi, Serial Monitor com publicações MQTT, Node-RED recebendo dados, dashboard com gauges e gráficos atualizando, debug mostrando leituras e alertas sendo salvos na API.
 
 ---
 
-## 🏗️ Arquitetura da Estação IoT
+## 📋 Requisitos da Disciplina
+
+### Entrega do Portal — 70%
+
+**Protótipo ESP32 (50% da nota total):**
+
+| Requisito | Status | Implementação |
+|---|---|---|
+| ✅ 2 entradas | ✔️ | DHT22 (temp + umidade) · Botão (simula chuva) |
+| ✅ 2 saídas | ✔️ | LED Verde (risco ok) · LED Vermelho (alerta) |
+| ✅ 1 interface local | ✔️ | LCD I2C 16×2 com 3 telas alternadas |
+| ✅ Comunicação Wi-Fi | ✔️ | WiFi.begin("Wokwi-GUEST") |
+| ✅ WebServer / API REST / MQTT | ✔️ | MQTT TLS para HiveMQ Cloud (porta 8883) |
+| ✅ 3+ endpoints/tópicos JSON documentados | ✔️ | 4 tópicos MQTT documentados abaixo |
+| ✅ Dashboard | ✔️ | Node-RED Dashboard em `http://localhost:1880/ui` |
+
+**Vídeo de até 3 minutos (15% da nota total):** ▶️ [ver link acima](#)
+
+**GitHub público + documentação (5% da nota total):** este repositório
+
+### Apresentação Presencial — 30%
+
+- Demonstração da solução IoT funcionando ao vivo
+- Todos os integrantes explicam parte da arquitetura
+- Responder perguntas de esclarecimento do professor
+
+---
+
+## 🎯 Contexto da Solução
+
+O **OrbitAlert** usa dados do satélite Sentinel-1 (ESA/Copernicus) e IA para antecipar deslizamentos e enchentes com até 48h de antecedência. Esta estação IoT valida os dados orbitais em campo — sensores ESP32 publicam temperatura, umidade e precipitação em tempo real, alimentando o mesmo índice de risco calculado pelo modelo de IA.
+
+---
+
+## 🏗️ Arquitetura do Sistema IoT
 
 ```
-┌───────────────────────────────────────────────────────────────┐
-│                    ESTAÇÃO ORBITALERT — ESP32                 │
-│                                                               │
-│   ENTRADAS                        SAÍDAS                      │
-│   ─────────────────────           ─────────────────────────   │
-│   DHT22 (GPIO 4)                  LED RGB (GPIO 25/26/27)     │
-│   → Temperatura (°C)              → Verde  = Risco 1-2        │
-│   → Umidade relativa (%)          → Amarelo = Risco 3         │
-│                                   → Vermelho = Risco 4-5      │
-│   Rain Sensor (GPIO 34)                                       │
-│   → Nível de chuva (mm)           Buzzer (GPIO 32)            │
-│   → Sensor analógico              → Alarme sonoro (Risco 4-5) │
-│                                                               │
-│   INTERFACE LOCAL                 COMUNICAÇÃO                 │
-│   ─────────────────────           ─────────────────────────   │
-│   LCD I2C 16x2                    Wi-Fi → Broker MQTT         │
-│   SDA: GPIO 21 / SCL: GPIO 22     Pub: leituras dos sensores  │
-│   → Exibe: risco, temp, umidade   Sub: nível de risco da API  │
-└───────────────────────────────────────────────────────────────┘
-                            │ MQTT
-                            ▼
-              ┌─────────────────────────┐
-              │   Broker HiveMQ Cloud   │
-              └────────────┬────────────┘
-                           │
-                           ▼
-              ┌─────────────────────────┐
-              │   API REST — Java       │
-              │   (subscriber MQTT)     │
-              │   → Grava TB_LEITURA_IOT│
-              │   → Cruza com dados SAR │
-              │   → Atualiza TB_ALERTA  │
-              └─────────────────────────┘
+┌──────────────────────────────────────────────────────────────┐
+│                    ESP32 (Wokwi)                             │
+│  DHT22 → temperatura + umidade    GPIO 14                    │
+│  Botão → simula chuva intensa     GPIO 12                    │
+│  LED Verde → risco 1-2 (ok)       GPIO 26                    │
+│  LED Vermelho → risco 3-5         GPIO 27                    │
+│  LCD I2C 16×2 → interface local   SDA 21 / SCL 22            │
+└──────────────────────┬───────────────────────────────────────┘
+                       │ Wi-Fi + MQTT TLS (porta 8883)
+                       ▼
+┌──────────────────────────────────────────────────────────────┐
+│         HiveMQ Cloud (Broker MQTT)                           │
+│  c9d03d6e4bf24b29b2a8b4fa3572a6b3.s1.eu.hivemq.cloud        │
+│  Topic: orbitalert/estacao/1/#                               │
+└──────────┬───────────────────────────────────────────────────┘
+           │ Subscribe orbitalert/#
+           ▼
+┌──────────────────────────────────────────────────────────────┐
+│              Node-RED                                        │
+│  Parse JSON → Roteador → Trata temperatura                   │
+│                       → Trata chuva + risco                  │
+│                       → Trata alerta ESP32                   │
+│                       → Trata status online                  │
+│  Login JWT automático → POST com Authorization header        │
+└──────────┬─────────────────────────────────────────────────┬─┘
+           │ POST /leitura-iot/mqtt                          │ POST /alerta/novo
+           ▼                                                 ▼
+┌─────────────────────────────────────────────────────────────┐
+│          API Java Spring Boot (Render)                      │
+│  https://java-advanced-2-7tix.onrender.com                  │
+│  JWT Security · Swagger · Oracle DB                         │
+└─────────────────────────────────────────────────────────────┘
+           │                                                  │
+           ▼                                                  ▼
+    TB_LEITURA_IOT                                       TB_ALERTA
 ```
 
 ---
 
-## 🔧 Hardware — Componentes
+## 🔧 Hardware — Pinagem
 
-| Componente | Função | Pino ESP32 |
-|---|---|---|
-| **ESP32 DevKit v1** | Microcontrolador principal | — |
-| **DHT22** | Sensor de temperatura e umidade | GPIO 4 |
-| **Rain Sensor (FC-37)** | Sensor analógico de precipitação | GPIO 34 |
-| **LED RGB (cátodo comum)** | Indicador visual de nível de risco | GPIO 25 / 26 / 27 |
-| **Buzzer passivo** | Alarme sonoro em nível 4-5 | GPIO 32 |
-| **LCD 16x2 I2C** | Interface local de exibição | SDA 21 / SCL 22 |
-| **Resistores 220Ω** | Proteção dos LEDs | — |
-
-> A implementação pode ser realizada com **montagem física em protoboard** ou via **simulação no Wokwi**.
+| Componente | Tipo | Pino ESP32 | Função |
+|---|---|---|---|
+| **DHT22** | Entrada 1 | GPIO 14 | Temperatura + Umidade |
+| **Botão** | Entrada 2 | GPIO 12 | Simula chuva intensa (2mm/ciclo) |
+| **LED Verde** | Saída 1 | GPIO 26 | Risco 1-2 — condição normal |
+| **LED Vermelho** | Saída 2 | GPIO 27 | Risco 3-5 — alerta ativo |
+| **LCD I2C 16×2** | Interface local | SDA 21 / SCL 22 | Exibe dados em 3 telas |
 
 ---
 
 ## 📡 Tópicos MQTT Documentados
 
-A estação utiliza o broker público **`broker.hivemq.com`** na porta **`1883`**.
+### `orbitalert/estacao/1/temperatura`
+Publicado a cada 3 segundos com dados do DHT22.
 
-### Tópico 1 — Publicação de leituras dos sensores
-
-```
-orbitalert/zona/{zona_id}/leitura
-```
-
-**Direção:** ESP32 → Broker (PUBLISH)  
-**Frequência:** a cada 10 segundos  
-**QoS:** 1
-
-**Payload exemplo:**
 ```json
 {
-  "zona_id": "SP-001",
-  "timestamp": "2026-06-03T10:30:00Z",
-  "temperatura_c": 22.3,
-  "umidade_pct": 87.5,
-  "chuva_mm": 14.2,
-  "chuva_raw": 2048,
-  "nivel_risco_local": 3,
-  "dispositivo": "orbitalert-esp32-001"
+  "id_estacao": 1,
+  "sensor": "dht22",
+  "temperatura": "24.2",
+  "umidade": "76.5",
+  "unidade": "C/%"
 }
 ```
 
 ---
 
-### Tópico 2 — Recebimento de alerta da API
+### `orbitalert/estacao/1/chuva`
+Publicado a cada 3 segundos com precipitação e índice de risco calculado.
 
-```
-orbitalert/zona/{zona_id}/alerta
-```
-
-**Direção:** API → Broker → ESP32 (SUBSCRIBE)  
-**Descrição:** A API publica o índice de risco calculado após cruzar os dados IoT com as imagens SAR do Sentinel-1. O ESP32 assina esse tópico e reage alterando o LED e o buzzer.  
-**QoS:** 2
-
-**Payload exemplo:**
 ```json
 {
-  "zona_id": "SP-001",
-  "nivel_risco": 4,
-  "tipo_alerta": "deslizamento",
-  "mensagem": "RISCO ALTO - POSSÍVEL DESLIZAMENTO EM 48H",
-  "timestamp": "2026-06-03T10:35:00Z",
-  "fonte": "sentinel-1-sar + iot-fusion"
-}
-```
-
-**Ação do ESP32 por nível:**
-| Nível | LED | Buzzer | LCD |
-|---|---|---|---|
-| 1–2 | 🟢 Verde | Desligado | `RISCO BAIXO` |
-| 3 | 🟡 Amarelo | Desligado | `RISCO MODERADO` |
-| 4–5 | 🔴 Vermelho | Ligado (beep intermitente) | `⚠ ALERTA! EVACUAR` |
-
----
-
-### Tópico 3 — Heartbeat / status da estação
-
-```
-orbitalert/sistema/status
-```
-
-**Direção:** ESP32 → Broker (PUBLISH)  
-**Frequência:** a cada 60 segundos  
-**QoS:** 0
-
-**Payload exemplo:**
-```json
-{
-  "dispositivo": "orbitalert-esp32-001",
-  "zona_id": "SP-001",
-  "status": "online",
-  "uptime_s": 3600,
-  "rssi_dbm": -65,
-  "timestamp": "2026-06-03T10:30:00Z"
+  "id_estacao": 1,
+  "sensor": "pluviometro",
+  "chuva_mm": "5.0",
+  "indice_risco": 3,
+  "unidade": "mm"
 }
 ```
 
 ---
 
-## 🗂️ Estrutura do Repositório
+### `orbitalert/estacao/1/alerta`
+Publicado apenas quando um limiar crítico é ultrapassado.
+
+```json
+{
+  "id_estacao": 1,
+  "tipo": "CHUVA_EXTREMA",
+  "valor": "52.0",
+  "descricao": "Precipitacao acima de 50mm/h. Risco de deslizamento."
+}
+```
+
+**Tipos de alerta:**
+
+| Tipo | Gatilho |
+|---|---|
+| `CHUVA_EXTREMA` | chuva acumulada > 50mm |
+| `UMIDADE_CRITICA` | umidade > 95% |
+| `TEMPERATURA_ANOMALA` | temp < 0°C ou > 40°C |
+| `RISCO_CRITICO` | risco ≥ 4 por 3 ciclos consecutivos |
+
+---
+
+### `orbitalert/estacao/1/status`
+Publicado ao conectar ao broker.
+
+```json
+{ "status": "online", "estacao": 1 }
+```
+
+---
+
+## 📊 Algoritmo de Risco (1–5)
+
+O índice é calculado localmente no ESP32, espelhando o `RiscoCalculationService.java` do backend:
+
+| Fator | Peso | Limiar → Pontos |
+|---|---|---|
+| **Precipitação** | 40% | >5mm→5 / >15mm→15 / >30mm→25 / >50mm→35 / >100mm→40 |
+| **Umidade** | 35% | >65%→8 / >75%→18 / >85%→28 / >95%→35 |
+| **Temperatura** | 15% | >30°C→2 / <0 ou >40°C→3 |
+| **Correlação** | 10% | chuva>10+umid>75→5 / chuva>20+umid>85→10 |
+
+| Nível | Pontuação | Ação |
+|---|---|---|
+| 1 — Baixo | ≤ 15 | LED verde aceso |
+| 2 — Leve | 16–30 | LED verde aceso |
+| 3 — Moderado | 31–50 | Ambos os LEDs piscando |
+| 4 — Alto | 51–70 | LED vermelho piscando rápido |
+| 5 — Crítico | > 70 | LED vermelho piscando rápido + alerta MQTT |
+
+---
+
+## 🖥️ LCD 16×2 — Telas (alterna a cada 3s)
+
+```
+┌────────────────┐    ┌────────────────┐    ┌────────────────┐
+│ Temp: 24.2C    │    │ Chuva: 5.0mm   │    │ OrbitAlert IoT │
+│ Umid: 76.5%    │    │ Risco:3-MOD    │    │ FIAP GS 2026/1 │
+└────────────────┘    └────────────────┘    └────────────────┘
+     Tela 1                Tela 2                Tela 3
+```
+
+---
+
+## 🌐 Links
+
+| Recurso | URL |
+|---|---|
+| **Swagger da API Java** | [java-advanced-2-7tix.onrender.com/swagger-ui/index.html](https://java-advanced-2-7tix.onrender.com/swagger-ui/index.html) |
+| **Simulação Wokwi** | [Abrir no Wokwi](#) ← substituir pelo link real |
+| **Node-RED Dashboard** | `http://localhost:1880/ui` (local após importar o flow) |
+| **Repositório geral** | [orbitalert-gs](#) |
+
+---
+
+## 🚀 Como Executar
+
+### 1. Simular no Wokwi
+
+1. Acesse [wokwi.com](https://wokwi.com) → New Project → ESP32
+2. Cole o `sketch.ino` no editor de código
+3. Cole o `diagram.json` no diagrama
+4. Adicione as bibliotecas do `libraries.txt`
+5. ▶️ **Start Simulation**
+6. Abra o **Serial Monitor** e confirme as publicações MQTT:
+   ```
+   [MQTT] orbitalert/estacao/1/temperatura → {"id_estacao":1,"sensor":"dht22",...}
+   [MQTT] orbitalert/estacao/1/chuva → {"id_estacao":1,"indice_risco":2,...}
+   ```
+
+> Para simular chuva intensa: **pressione o botão azul** durante a simulação.  
+> O `indice_risco` vai subir conforme a chuva acumula.
+
+---
+
+### 2. Configurar o Node-RED
+
+**Pré-requisitos:**
+```bash
+# Instalar Node-RED (se não tiver)
+npm install -g --unsafe-perm node-red
+
+# Instalar o dashboard
+cd ~/.node-red
+npm install node-red-dashboard
+
+# Iniciar
+node-red
+```
+
+**Importar o flow:**
+
+1. Abra `http://localhost:1880`
+2. Menu `☰` → **Import**
+3. Cole o conteúdo de `flows.json`
+4. Clique em **Import**
+5. Clique em **Implementar** (botão vermelho)
+
+**Configurar credenciais HiveMQ:**
+
+1. Clique duas vezes no nó **HiveMQ OrbitAlert** (roxo, lado esquerdo)
+2. Clique no ícone de edição ao lado do broker
+3. Vá na aba **Security**
+4. Preencha:
+   - Username: `rm563719`
+   - Password: `Fiapinhos12@`
+5. **Update → Done → Implementar**
+
+**Verificar o login JWT:**
+
+Ao implementar, o nó **Salva JWT** deve ficar verde com o texto `Token OK`.  
+Se ficar vermelho, verificar se o usuário `carlos@email.com / senha123` existe no banco.
+
+---
+
+### 3. Acessar o Dashboard
+
+```
+http://localhost:1880/ui
+```
+
+**Abas do dashboard:**
+
+| Aba | Conteúdo |
+|---|---|
+| **Estação Monitor** | Header · Último alerta (vermelho) · 4 gauges (temp, umidade, chuva, risco) |
+| **Histórico** | 4 gráficos de linha com os últimos 100 pontos |
+| **Clima** | OpenWeatherMap de Petrópolis-RJ atualizado a cada 10 min |
+
+---
+
+### 4. Verificar dados no Oracle
+
+**Via Swagger:**
+```
+GET https://java-advanced-2-7tix.onrender.com/leitura-iot/todos
+GET https://java-advanced-2-7tix.onrender.com/alerta/todos
+```
+
+**Via SQL (SQL Developer):**
+```sql
+-- Conexão: oracle.fiap.com.br:1521:ORCL  user: rm563719  pass: 111206
+
+SELECT * FROM TB_LEITURA_IOT ORDER BY DT_LEITURA DESC FETCH FIRST 10 ROWS ONLY;
+SELECT * FROM TB_ALERTA      ORDER BY DT_CRIACAO  DESC FETCH FIRST 10 ROWS ONLY;
+```
+
+---
+
+## 📁 Estrutura do Repositório
 
 ```
 orbitalert-iot/
-├── firmware/
-│   └── orbitalert_esp32/
-│       └── orbitalert_esp32.ino    ← código principal Arduino
-├── wokwi/
-│   ├── diagram.json                ← circuito simulado (Wokwi)
-│   └── wokwi.toml                  ← configuração do projeto Wokwi
-├── dashboard/
-│   └── index.html                  ← dashboard web de visualização
-├── docs/
-│   ├── arquitetura-iot.png         ← diagrama do hardware
-│   ├── mqtt-topics.md              ← documentação detalhada dos tópicos
-│   └── wiring-diagram.png          ← esquema de ligação dos componentes
-└── README.md
+├── sketch.ino        ← Firmware ESP32 completo
+├── diagram.json      ← Diagrama Wokwi (ESP32 + DHT22 + botão + LEDs + LCD)
+├── libraries.txt     ← DHT, LiquidCrystal I2C, ArduinoJson, PubSubClient
+├── flows.json        ← Flow Node-RED com dashboard e integração JWT
+└── README.md         ← Esta documentação
 ```
 
 ---
 
-## ▶️ Como rodar — Simulação no Wokwi
+## 🛠️ Tecnologias
 
-### Pré-requisitos
-
-- Conta gratuita em [wokwi.com](https://wokwi.com)
-- Nenhuma instalação necessária para simulação
-
-### Passo a passo
-
-**1. Clone o repositório**
-```bash
-git clone https://github.com/orbitalert-gs/orbitalert-iot.git
-cd orbitalert-iot
-```
-
-**2. Abra a simulação no Wokwi**
-
-Acesse o link da simulação: [🔴 Abrir no Wokwi](#)
-
-Ou importe manualmente:
-- Acesse [wokwi.com](https://wokwi.com) → **New Project** → **Import**
-- Faça upload do arquivo `wokwi/diagram.json`
-- Faça upload do arquivo `firmware/orbitalert_esp32/orbitalert_esp32.ino`
-
-**3. Configure as credenciais Wi-Fi e MQTT**
-
-No arquivo `orbitalert_esp32.ino`, edite as linhas:
-```cpp
-const char* WIFI_SSID     = "Wokwi-GUEST";     // rede simulada do Wokwi
-const char* WIFI_PASSWORD = "";                  // sem senha na rede simulada
-const char* MQTT_BROKER   = "broker.hivemq.com";
-const int   MQTT_PORT     = 1883;
-const char* ZONA_ID       = "SP-001";            // ID da zona monitorada
-```
-
-**4. Execute a simulação**
-- Clique em **▶ Start Simulation**
-- Observe o LCD exibindo as leituras em tempo real
-- Ajuste o potenciômetro do sensor de chuva para simular precipitação
-- Monitore as mensagens MQTT no painel **Serial Monitor**
-
-**5. Visualize os dados no dashboard**
-- Abra `dashboard/index.html` no navegador
-- Os dados chegam via WebSocket do broker público
-
----
-
-## ▶️ Como rodar — Hardware Físico
-
-### Pré-requisitos
-
-- [Arduino IDE 2.x](https://www.arduino.cc/en/software) instalado
-- Placa **ESP32** configurada na IDE ([tutorial de instalação](https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html))
-
-### Bibliotecas necessárias
-
-Instale via **Arduino IDE → Tools → Manage Libraries**:
-
-| Biblioteca | Versão | Instalação |
+| Tecnologia | Versão | Uso |
 |---|---|---|
-| `DHT sensor library` | ≥ 1.4.4 | Adafruit DHT |
-| `Adafruit Unified Sensor` | ≥ 1.1.9 | Adafruit |
-| `PubSubClient` | ≥ 2.8.0 | Nick O'Leary |
-| `LiquidCrystal I2C` | ≥ 1.1.2 | Frank de Brabander |
-| `WiFi` | — | Built-in ESP32 |
-| `ArduinoJson` | ≥ 7.0.0 | Benoit Blanchon |
-
-### Montagem do circuito
-
-Siga o esquema em `docs/wiring-diagram.png`. Conexões resumidas:
-
-```
-DHT22     VCC → 3.3V | GND → GND | DATA → GPIO 4
-Rain Sensor AO → GPIO 34 | VCC → 3.3V | GND → GND
-LED R     → resistor 220Ω → GPIO 25
-LED G     → resistor 220Ω → GPIO 26
-LED B     → resistor 220Ω → GPIO 27
-Buzzer    (+) → GPIO 32 | (-) → GND
-LCD I2C   VCC → 5V | GND → GND | SDA → GPIO 21 | SCL → GPIO 22
-```
-
-### Upload do firmware
-
-```bash
-# Na Arduino IDE:
-# 1. Selecione: Tools → Board → ESP32 Dev Module
-# 2. Selecione: Tools → Port → (porta COM do seu ESP32)
-# 3. Abra: firmware/orbitalert_esp32/orbitalert_esp32.ino
-# 4. Edite WIFI_SSID e WIFI_PASSWORD para sua rede
-# 5. Clique em → Upload (Ctrl+U)
-```
+| ESP32 DOIT DevKit | — | Microcontrolador WiFi |
+| DHT sensor library | 1.4.6 | Leitura DHT22 |
+| LiquidCrystal I2C | 1.1.2 | LCD via I2C |
+| ArduinoJson | 7.x | Serialização JSON |
+| PubSubClient | 2.8 | Cliente MQTT |
+| HiveMQ Cloud | — | Broker MQTT TLS |
+| Node-RED | 3.x | Orquestração e dashboard |
+| node-red-dashboard | 3.6.x | UI gauges e gráficos |
+| Wokwi | — | Simulação de hardware |
+| Java Spring Boot | 4.0 | API REST (Render) |
+| Oracle Database | 11g+ | Persistência |
 
 ---
 
-## 📊 Dashboard de Visualização
+## 🔗 Outros Repositórios do Projeto
 
-O arquivo `dashboard/index.html` oferece uma interface web que se conecta ao broker MQTT via WebSocket e exibe:
-
-- Temperatura e umidade em tempo real (gauge animado)
-- Nível de precipitação (gráfico de linha — últimos 30 minutos)
-- Índice de risco atual (1–5) com cor correspondente
-- Log de alertas recebidos da API
-- Status de conexão da estação
-
-Para rodar localmente:
-```bash
-# Basta abrir no navegador — sem dependências de servidor
-open dashboard/index.html
-# ou
-xdg-open dashboard/index.html  # Linux
-```
-
----
-
-## 🔗 Integração com a API Java
-
-O módulo IoT se integra ao backend via MQTT. O fluxo completo:
-
-```
-ESP32 publica leitura
-       │
-       ▼
-Broker HiveMQ (orbitalert/zona/SP-001/leitura)
-       │
-       ▼
-API Java (subscriber) → grava em TB_LEITURA_IOT (Oracle)
-       │
-       ▼
-Modelo de IA cruza dados IoT + SAR do Sentinel-1
-       │
-       ├─ Risco < 3 → sem ação
-       └─ Risco ≥ 4 → publica em orbitalert/zona/SP-001/alerta
-                            │
-                            ▼
-                      ESP32 acende LED vermelho + buzzer
-                      LCD exibe: "⚠ ALERTA NÍVEL 4"
-```
-
-**Endpoint da API que recebe dados IoT (REST fallback):**
-```
-POST /api/leituras-iot
-Content-Type: application/json
-
-{
-  "zonaId": "SP-001",
-  "temperatura": 22.3,
-  "umidade": 87.5,
-  "chuvaMm": 14.2,
-  "dispositivo": "orbitalert-esp32-001"
-}
-```
-
----
-
-## 🧪 Testando os tópicos MQTT
-
-Você pode testar os tópicos usando o **MQTT Explorer** ou o cliente `mosquitto_pub/sub`:
-
-```bash
-# Instalar cliente mosquitto
-sudo apt install mosquitto-clients
-
-# Assinar o tópico de leituras (receber dados do ESP32)
-mosquitto_sub -h broker.hivemq.com -p 1883 \
-  -t "orbitalert/zona/SP-001/leitura" -v
-
-# Simular um alerta da API para o ESP32
-mosquitto_pub -h broker.hivemq.com -p 1883 \
-  -t "orbitalert/zona/SP-001/alerta" \
-  -m '{"zona_id":"SP-001","nivel_risco":4,"tipo_alerta":"deslizamento","mensagem":"RISCO ALTO"}'
-
-# Monitorar status da estação
-mosquitto_sub -h broker.hivemq.com -p 1883 \
-  -t "orbitalert/sistema/status" -v
-```
-
----
-
-## ✅ Checklist de Requisitos da Disciplina
-
-| Requisito | Status |
+| Disciplina | Repositório |
 |---|---|
-| ESP32 como microcontrolador | ✅ |
-| 2 entradas (DHT22 + Rain Sensor) | ✅ |
-| 2 saídas (LED RGB + Buzzer) | ✅ |
-| 1 interface local (LCD I2C 16x2) | ✅ |
-| Comunicação via Wi-Fi | ✅ |
-| MQTT implementado | ✅ |
-| 3+ tópicos/endpoints JSON documentados | ✅ |
-| Dashboard para visualização | ✅ |
-| Simulação disponível no Wokwi | ✅ |
-| Vídeo de até 3 minutos | ✅ |
-| GitHub público com documentação | ✅ |
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-| Tecnologia | Uso |
-|---|---|
-| **C++ / Arduino** | Firmware do ESP32 |
-| **MQTT (PubSubClient)** | Comunicação IoT → API |
-| **HiveMQ Cloud** | Broker MQTT público |
-| **DHT22** | Sensor de temperatura e umidade |
-| **FC-37 Rain Sensor** | Sensor de precipitação |
-| **LCD I2C** | Interface local |
-| **Wokwi** | Simulação do circuito |
-| **ArduinoJson** | Serialização dos payloads JSON |
-| **HTML/CSS/JS + MQTT.js** | Dashboard de visualização |
-
----
-
-## 📚 Referências
-
-- [Documentação oficial ESP32 — Espressif](https://docs.espressif.com/projects/esp32/)
-- [PubSubClient — MQTT para Arduino](https://pubsubclient.knolleary.net/)
-- [HiveMQ — Public MQTT Broker](https://www.hivemq.com/mqtt/public-mqtt-broker/)
-- [Wokwi — Simulador ESP32](https://wokwi.com)
-- [DHT22 Datasheet](https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf)
-- [OrbitAlert — Repositório Geral](https://github.com/orbitalert-gs/orbitalert-geral-)
+| API Java | [orbitalert-java](#) |
+| .NET | [orbitalert-net](#) |
+| Banco de Dados | [orbitalert-database](#) |
+| App Mobile | [orbitalert-mobile](#) |
+| DevOps | [orbitalert-devops](#) |
+| QA | [orbitalert-qa](#) |
 
 ---
 
 <div align="center">
 
-**OrbitAlert IoT Station** · FIAP Global Solution 2026/1  
-_Dados do campo para salvar vidas — validando o que o satélite vê lá de cima._
+**OrbitAlert** · FIAP Global Solution 2026/1  
+Feito com dados do espaço para salvar vidas na Terra. 🛰️
 
 </div>
