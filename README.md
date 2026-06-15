@@ -216,7 +216,7 @@ O índice é calculado localmente no ESP32, espelhando o `RiscoCalculationServic
 | Recurso | URL |
 |---|---|
 | **Swagger da API Java** | [java-advanced-2-7tix.onrender.com/swagger-ui/index.html](https://java-advanced-2-7tix.onrender.com/swagger-ui/index.html) |
-| **Simulação Wokwi** | [Abrir no Wokwi](#) ← substituir pelo link real |
+| **Simulação Wokwi** | [Abrir no Wokwi](#) 
 | **Node-RED Dashboard** | `http://localhost:1880/ui` (local após importar o flow) |
 | **Repositório geral** | [orbitalert-gs](#) |
 
