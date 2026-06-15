@@ -20,7 +20,7 @@
 
 | Conteúdo | Link | Duração máxima |
 |---|---|---|
-| Demo do sistema IoT funcionando | ▶️ **[COLOCAR LINK DO YOUTUBE AQUI](#)** | 3 minutos |
+| Demo do sistema IoT funcionando | ▶️ **[https://www.youtube.com/watch?v=B4kl9DtTPCo](#)** | 3 minutos |
 
 > O vídeo deve mostrar: simulação rodando no Wokwi, Serial Monitor com publicações MQTT, Node-RED recebendo dados, dashboard com gauges e gráficos atualizando, debug mostrando leituras e alertas sendo salvos na API.
 
